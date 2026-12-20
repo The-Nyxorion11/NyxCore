@@ -47,7 +47,9 @@ public class DiscardServerHandler extends ChannelInboundHandlerAdapter {
                         UUID uuid = ProtocolUtils.readUUID(in);
                         System.out.println("new Player: " + username);
 
-                        // next sendLoginSuccess(ctx, uuid, username) for umalogin
+                        //for this moment the login is offline (not microsoft)
+                        sendLoginSuccess(ctx, uuid, username);
+
                     }
                 }
             }
@@ -88,5 +90,23 @@ public class DiscardServerHandler extends ChannelInboundHandlerAdapter {
         packet.writeLong(timestamp);
         ctx.writeAndFlush(packet);
     }
+
+    private void sendLoginSuccess(ChannelHandlerContext ctx, UUID uuid, String username) {
+        ByteBuf packet = ctx.alloc().buffer();
+        ProtocolUtils.writeVarInt(packet, 0x02);
+        packet.writeLong(uuid.getMostSignificantBits());
+        packet.writeLong(uuid.getLeastSignificantBits());
+        ProtocolUtils.writeString(packet, username);
+        ProtocolUtils.writeVarInt(packet, 0x00);
+        packet.writeBoolean(true);
+
+        ByteBuf framedPacket = ctx.alloc().buffer();
+        ProtocolUtils.writeVarInt(framedPacket, packet.readableBytes());
+        framedPacket.writeBytes(packet);
+        packet.release();
+
+        ctx.writeAndFlush(framedPacket);
+    }
+
 
 }

@@ -46,6 +46,13 @@ public class ProtocolUtils {
         buf.writeByte(value);
     }
 
+    public static void writeString(ByteBuf buf, String value) {
+        byte[] bytes = value.getBytes(StandardCharsets.UTF_8);
+        writeVarInt(buf, bytes.length);
+        buf.writeBytes(bytes);
+    }
+
+
 
 
 }
